@@ -132,6 +132,19 @@ CREATE TRIGGER entries_set_updated_at
     BEFORE UPDATE ON entries
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
+-- ---------- Row Level Security ----------
+-- Supabase exposes public tables through its REST API using the anon key that
+-- ships in the frontend. RLS with no policies blocks that path entirely; the
+-- backend connects as the table owner, which RLS doesn't apply to.
+ALTER TABLE users       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE items       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE entries     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reflections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE actions     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE check_ins   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE follows     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE invites     ENABLE ROW LEVEL SECURITY;
+
 COMMIT;
 
 -- ---------- Example: what friends shared about an item (for the item page) ----------
