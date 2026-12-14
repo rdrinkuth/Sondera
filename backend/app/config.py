@@ -1,5 +1,6 @@
 """App settings, loaded from environment variables / backend/.env."""
 
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -20,6 +21,25 @@ class Settings(BaseSettings):
     # Your Supabase project URL, e.g. https://abcd1234.supabase.co (Project Settings > API).
     # Tokens are only accepted if Supabase at this URL issued them.
     supabase_url: HttpUrl
+
+    # Comma-separated browser origins allowed to call the API (your frontend's URL),
+    # e.g. "http://localhost:5173,https://sondera.vercel.app". Exact matches only.
+    cors_origins: str = "http://localhost:5173"
+
+    @field_validator("cors_origins")
+    @classmethod
+    def _check_cors_origins(cls, value: str) -> str:
+        for origin in (o.strip() for o in value.split(",")):
+            # An origin is scheme://host[:port], with no path and no trailing slash
+            # (browsers send it exactly like that, so anything else would never match).
+            # "*" would let any website call the API with a user's token.
+            if not re.fullmatch(r"https?://[A-Za-z0-9.-]+(:\d+)?", origin):
+                raise ValueError(f"Invalid CORS origin {origin!r} (no '*', paths or trailing '/')")
+        return value
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",")]
 
     @field_validator("supabase_url")
     @classmethod
